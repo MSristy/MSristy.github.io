@@ -185,14 +185,14 @@ ACHIEVEMENTS = [
          photos=[("cse_stage.jpg", "Award winners on stage at the CSE Project Show, Spring 26", True),
                  ("cse_award.jpg", "Receiving the First Runner-Up award at the CSE Project Show, Spring 26", False),
                  ("cse_trophy.jpg", "With the CSE Project Show trophy at UIU", False)]),
+    dict(g="lilac", m="2025 · Publication", t="My first publication: IEEE BigData 2025",
+         d="This one means a lot to me. StagRAG, my very first paper, a diagnostic framework for RAG failures in medical reasoning, was published at the IEEE International Conference on Big Data in Macau, China. Seeing my name in IEEE for the first time made me really proud.",
+         photos=[("ieee_stagrag.jpg", "StagRAG paper page on IEEE Xplore, with Mahmuda Akter Sristy as an author", True)]),
     dict(g="lime", m="2025 · Award", t="Runner-Up, University Innovation Hub Program",
          d="Our team Codex won BDT 30,000 in pre-seed funding for HealthyEats 2.0 at the UIHP Launchpad, sponsored by the World Bank and Bangladesh's ICT Division.",
          photos=[("uihp_all.jpg", "All winning teams of the University Innovation Hub Program at UIU", True),
                  ("uihp_team.jpg", "Team Codex receiving the BDT 30,000 prize", True),
                  ("uihp_me.jpg", "With the BDT 30,000 cheque for team Codex", False)]),
-    dict(g="lilac", m="2025 · Publication", t="Paper at IEEE BigData 2025",
-         d="StagRAG, a diagnostic framework for RAG failures in medical reasoning, was published at the IEEE International Conference on Big Data in Macau, China.",
-         photos=[]),
 ]
 
 # --------------------------------------------------------------------------
@@ -208,6 +208,8 @@ def prep_images():
             im = ImageOps.exif_transpose(Image.open(PHOTOS / f)).convert("RGB")
             im.thumbnail((1200, 1200))
             im.save(out / (pathlib.Path(f).stem + ".webp"), "WEBP", quality=80, method=6)
+    # real map tile (OpenStreetMap) for the hometown card
+    Image.open(PHOTOS / "map_dhaka.png").convert("RGB").save(out / "map_dhaka.webp", "WEBP", quality=82, method=6)
     # About story polaroids and fun-fact photos
     for f, _ in FUN_PHOTOS.values():
         im = ImageOps.exif_transpose(Image.open(PHOTOS / f)).convert("RGB")
@@ -224,10 +226,12 @@ def r_interests():
 
 
 def r_jobs():
+    org = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5M8 10h.01M12 10h.01M16 10h.01"/></svg>'
     return "".join(
-        f'<div class="job"><span class="d">{e(d)}</span><h3>{e(t)}</h3><div class="o">{e(o)}</div><ul>'
-        + "".join(f"<li>{e(x)}</li>" for x in pts) + "</ul></div>"
-        for d, t, o, pts in JOBS)
+        f'<article class="job2"><div class="jtop"><span class="d">{e(d)}</span><span class="num">0{i + 1}</span></div>'
+        f'<h3>{e(t)}</h3><div class="o">{org}<span>{e(o)}</span></div><ul class="ticks">'
+        + "".join(f"<li>{e(x)}</li>" for x in pts) + "</ul></article>"
+        for i, (d, t, o, pts) in enumerate(JOBS))
 
 
 def r_filters():
@@ -246,11 +250,17 @@ def r_pubs():
 
 
 def r_projects():
-    return "".join(f'<a class="pj" href="{e(u)}" style="--g:{G[g]}"><div class="ic"></div><div><small>{e(s)}</small><h3>{e(t)}</h3><p>{e(d)}</p><em>View on GitHub ↗</em></div></a>' for g, t, s, d, u in PROJECTS)
+    names = "".join(f"<span>{e(t)}</span><i>✦</i>" for _, t, _, _, _ in PROJECTS)
+    band = f'<div class="pmarq" aria-hidden="true"><div class="pmt">{names}{names}{names}{names}</div></div>'
+    rows = "".join(
+        f'<li><a href="{e(u)}"><span class="pn">{e(t)}</span><span class="pd">{e(d)}</span>'
+        f'<span class="pt">{e(st.replace(" · ", " / "))}</span><span class="pa" aria-hidden="true">↗</span></a></li>'
+        for _, t, st, d, u in PROJECTS)
+    return f'<ol class="plist3">{rows}</ol>'
 
 
 def r_skills():
-    return "".join(f'<div class="sk"><b>{e(t)}</b><span>{e(d)}</span></div>' for t, d in SKILLS)
+    return '<dl class="skl">' + "".join(f'<div><dt>{e(t)}</dt><dd>{e(d)}</dd></div>' for t, d in SKILLS) + "</dl>"
 
 
 def r_story():
@@ -271,8 +281,7 @@ FLOWER = ('<svg class="flower" viewBox="-50 -50 100 100" aria-hidden="true">'
           + '<circle class="mid" r="9"/></svg>')
 
 STICK = ('<svg class="stick-fig" viewBox="0 0 60 120" aria-hidden="true"><circle cx="30" cy="16" r="11"/>'
-         '<path d="M30 27v45M30 40 12 58M30 40l18 18M30 72 16 112M30 72l14 40"/></svg>'
-         '<div class="ruler" aria-hidden="true"></div>')
+         '<path d="M30 27v45M30 40 12 58M30 40l18 18M30 72 16 112M30 72l14 40"/></svg>')
 
 
 def fphoto(k, cls=""):
@@ -285,14 +294,18 @@ def r_fun():
     ft, inch = divmod(round(HEIGHT_CM / 2.54), 12)
     return f'''<h3 class="funh">A few fun facts</h3>
 <div class="bento">
- <div class="fc loc"><div class="globe" aria-hidden="true"><i class="pin"></i><i class="ring"></i></div>
-  <p>I'm from <b>{e(HOME_TOWN)}</b>.</p><p class="mut">It's <b id="dhaka-time">…</b> here right now.</p></div>
- <div class="fc hgt">{STICK}<p>I'm <button id="hbtn" class="unit" data-cm="{HEIGHT_CM}" data-ft="{ft} ft {inch} in">{ft} ft {inch} in</button> tall.</p><p class="mut">Tap the number to switch units.</p></div>
+ <div class="fc loc"><span class="lbl">Hometown</span>
+  <div class="map done" id="map"><img src="img/map_dhaka.webp" alt="Map of Dhaka Cantonment, Dhaka-1206"><span class="mpin" aria-hidden="true"><i></i></span><span class="mlabel">Dhaka Cantonment</span>
+   <span class="mlive"><i></i>Live · <b id="dhaka-time">…</b></span>
+   <a class="mopen" href="https://www.google.com/maps?q=23.8223,90.4030&amp;z=14">Open map ↗</a>
+   <small class="attr">Map data © Google</small></div>
+  <p>I'm from <b>{e(HOME_TOWN)}</b>.</p></div>
+ <div class="fc hgt"><span class="lbl">Height</span>{STICK}<p>I'm <button id="hbtn" class="unit" data-cm="{HEIGHT_CM}" data-ft="{ft} ft {inch} in">{ft} ft {inch} in</button> tall.</p><p class="mut">Tap the number to switch units.</p></div>
  {fphoto("never_give_up", "tall")}
- <div class="fc grd" id="garden">{FLOWER}<p>I love <b>gardening</b>, and flowers are my favourite thing to grow.</p><p class="mut">Tap the flower to change its colour.</p></div>
+ <div class="fc grd" id="garden"><span class="lbl">Favourite hobby</span>{FLOWER}<p>I love <b>gardening</b>, and flowers are my favourite thing to grow.</p><p class="mut">Tap the flower to change its colour.</p></div>
  {fphoto("persistence", "tall")}
- <div class="fc hob"><p>Away from research, you'll find me:</p><div class="likes">{likes}</div></div>
- <div class="fc fb"><p>Say hi on social media too.</p><div class="soc3"><a href="{FACEBOOK}">Facebook ↗</a><a href="{LINKEDIN}">LinkedIn ↗</a><a href="{GITHUB}">GitHub ↗</a></div></div>
+ <div class="fc hob"><span class="lbl">Off the clock</span><p>Away from research, you'll find me:</p><div class="likes">{likes}</div></div>
+ <div class="fc fb"><span class="lbl">Social</span><p>Say hi on social media too.</p><div class="soc3"><a href="{FACEBOOK}">Facebook ↗</a><a href="{LINKEDIN}">LinkedIn ↗</a><a href="{GITHUB}">GitHub ↗</a></div></div>
 </div>'''
 
 
@@ -314,7 +327,7 @@ def r_achievements():
             wcls = ' class="w"'
             imgs = "".join(f'<img src="{webp(f)}" alt="{e(c)}"{wcls if wide else ""} loading="lazy">' for f, c, wide in a["photos"])
             media = f'<button class="stack3" aria-label="View photos: {e(a["t"])}">{imgs}</button>'
-            n = f'<span class="n">{len(a["photos"])} photos · tap to view</span>'
+            n = f'<span class="n">{len(a["photos"])} photo{"s" if len(a["photos"]) > 1 else ""} · tap to view</span>'
         else:
             media = f'<div class="ph">{svg("paper")}</div>'
             n = ""
@@ -333,7 +346,8 @@ TILES = {"home": "linear-gradient(135deg,var(--lilac),var(--peach))", "interests
 def page():
     css = (SRC / "style.css").read_text()
     js = (SRC / "app.js").read_text()
-    topnav = "".join(f'<a href="#{k}">{n}</a>' for k, n in SECTIONS[1:])
+    bg3d = (SRC / "bg3d.js").read_text()
+    topnav = "".join(f'<a href="#{k}">{n}</a>' for k, n in SECTIONS[1:] if k != "contact")
     menu = "".join(f'<a href="#{k}" style="--t:{TILES[k]}"><i></i>{n}</a>' for k, n in SECTIONS)
     soc = f'<a href="{GITHUB}">GITHUB</a><a href="{LINKEDIN}">LINKEDIN</a><a href="{FACEBOOK}">FACEBOOK</a><a href="mailto:{EMAIL}">EMAIL</a>'
     return f'''<!DOCTYPE html>
@@ -352,6 +366,7 @@ def page():
 {css}</style>
 </head>
 <body>
+<canvas id="bg3d" aria-hidden="true"></canvas>
 
 <div id="ld" aria-hidden="true">
  <svg viewBox="0 0 80 80" fill="none" stroke="#292929" stroke-width="1.3"><path d="M40 8c10 0 14 10 8 18s-20 6-22-4 4-14 14-14Z"/><path d="M68 34c4 10-4 18-13 16s-12-14-4-20 13-6 17 4Z"/><path d="M50 70c-9 6-19 0-18-10s13-14 20-7 7 12-2 17Z"/><path d="M14 54c-8-6-6-18 4-20s17 8 12 16-8 10-16 4Z"/></svg>
@@ -404,7 +419,7 @@ def page():
  <div class="kick"><i></i>Research experience</div>
  <h2>Where I do the work</h2>
  <p class="sub">From refusal calibration in RAG models to Bengali clinical speech resources.</p>
- <div class="jobs">{r_jobs()}</div>
+ <div class="jobs2">{r_jobs()}</div>
 </div></section>
 
 <section class="world tint" id="publications" data-n="Publications"><div class="inner">
@@ -417,8 +432,9 @@ def page():
 <section class="world tint" id="projects" data-n="Projects"><div class="inner">
  <div class="kick"><i></i>Projects &amp; skills</div>
  <h2>Things I've built</h2>
- <div class="proj">{r_projects()}</div>
- <div class="skills">{r_skills()}</div>
+ <div class="proj3">{r_projects()}</div>
+ <h3 class="skh">Skills</h3>
+ {r_skills()}
 </div></section>
 
 <section class="world tint" id="about" data-n="About"><div class="inner">
@@ -462,6 +478,8 @@ def page():
 
 <script>
 {js}</script>
+<script>
+{bg3d}</script>
 </body>
 </html>
 '''
