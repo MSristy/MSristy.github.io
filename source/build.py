@@ -29,7 +29,9 @@ EMAIL = "msristy221447@bscse.uiu.ac.bd"
 GITHUB = "https://github.com/MSristy"
 LINKEDIN = "https://www.linkedin.com/in/mahmuda-sristy-942a03386"
 FACEBOOK = "https://www.facebook.com/mahmudaakter.sristy"
-HOME_TOWN = "Dhaka Cantonment, Dhaka-1206, Bangladesh"
+SCHOLAR = "https://scholar.google.com/citations?user=Li_FCj8AAAAJ&hl=en"
+ORCID = "https://orcid.org/0009-0004-1132-506X"
+HOME_TOWN = "Dhaka-1206, Bangladesh"
 
 # Gradients used for cards and tiles
 G = {
@@ -74,11 +76,17 @@ INTERESTS = [
 ]
 
 JOBS = [
-    ("Jul 2026 – now", "Research Assistant", "Institute for Advanced Research (IAR), UIU", [
+    ("28 Jul 2026 – now", "Research Assistant", "Institute for Advanced Research (IAR), UIU", [
         "Working on SAP-DPO (Self-Attributed Provenance Direct Preference Optimization) to improve refusal calibration in retrieval-augmented language models, supervised by Nahid Hossain.",
         "Investigating how models can tell harmful user queries apart from safety-sensitive retrieved contexts, cutting unnecessary refusals while keeping safe behaviour.",
         "Developing provenance attribution and causal verification with attention analysis, input ablation and conformal calibration.",
         "Designing a medical RAG benchmark from clinical guidelines to evaluate over-refusal, refusal calibration and reliability."]),
+    ("10 Aug 2026 – now", "Early Career Researcher (ECR-1C)", "CHI Lab, ICRI-STE · Islamabad, Pakistan", [
+        "Early Career Researcher and Academic & Clinical Collaborator at the Computational Healthcare Intelligence Lab (CHI Lab), ICRI-STE, working on oncology (pancreatic cancer) alongside NLP.",
+        "Concept note (Call 2026–27): “Predicting Second Recurrence of Pancreatic Ductal Adenocarcinoma Using Tumor Genomics in a South Asian Cohort: An Explainable Multimodal Framework”, under Project Director Dr. Didar Murad.",
+        "Approach: map primary and first-recurrence tumour genomics onto a STRING gene network for graph neural networks, then compare clinical, GNN and CT-radiomics models, with death treated as a competing risk.",
+        "NLP extension: extracting recurrence episodes, treatment and follow-up dates from clinical notes, and testing whether NCBI gene descriptions improve graph features.",
+        "Key focus: advancing the industrial research journey and strengthening research pitching."]),
     ("2026", "Research Associate", "AIMScribe, HEAT Project, UIU", [
         "Worked on AIMScribe, a World Bank-funded automated medical scribing initiative led by Prof. Dr. Mohammad Nurul Huda and Prof. Dr. Khandaker Abdullah Al Mamun.",
         "Reviewed literature on AI medical scribing, clinical decision support and automated prescription generation.",
@@ -180,6 +188,9 @@ SERVICE = [
 
 # photos: (file in photos/, caption, wide?)  -- first photo sits at the back of the stack
 ACHIEVEMENTS = [
+    dict(g="sky", m="August 2026 · Recognition · CHI Lab, Islamabad, Pakistan", t="Early Career Researcher (ECR-1C), ICRI-STE", feat=True,
+         d="I'm honoured to share a new milestone in my research journey: I've been officially recognised as an Early Career Researcher (ECR-1C) and granted complimentary membership in the ICRI-STE Future Leaders Network. I'm also grateful to join the Computational Healthcare Intelligence Lab (CHI Lab), ICRI-STE, as an Academic & Clinical Collaborator, with my research recognised as aligned with the lab's scope. I'm looking forward to contributing to interdisciplinary research in AI, ML and computational healthcare.",
+         photos=[("ecr_letter.jpg", "ICRI-STE letter confirming ECR-1C membership and CHI Lab collaboration, 10 August 2026", True)]),
     dict(g="peach", m="Spring 2026 · Award", t="First Runner-Up, CSE Project Show",
          d="Our final year design project (thesis) won First Runner-Up at the CSE Project Show Spring 26, organised by the Department of CSE, United International University.",
          photos=[("cse_stage.jpg", "Award winners on stage at the CSE Project Show, Spring 26", True),
@@ -232,6 +243,34 @@ def r_jobs():
         f'<h3>{e(t)}</h3><div class="o">{org}<span>{e(o)}</span></div><ul class="ticks">'
         + "".join(f"<li>{e(x)}</li>" for x in pts) + "</ul></article>"
         for i, (d, t, o, pts) in enumerate(JOBS))
+
+
+# Experience layout: "timeline" (scroll-lit, expandable) or "cards" (the earlier .job2 grid)
+JOBS_STYLE = "timeline"
+JOB_TAGS = [
+    ["RAG", "DPO", "Refusal calibration", "Medical benchmark"],
+    ["Oncology", "Pancreatic cancer", "GNN", "CT radiomics", "Clinical NLP"],
+    ["Medical scribing", "Clinical knowledge base", "Bengali speech"],
+    ["RAG", "Medical QA", "IEEE BigData"],
+]
+
+
+def r_timeline():
+    org = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5M8 10h.01M12 10h.01M16 10h.01"/></svg>'
+    items = []
+    for i, (d, t, o, pts) in enumerate(JOBS):
+        tags = "".join(f"<span>{e(x)}</span>" for x in (JOB_TAGS[i] if i < len(JOB_TAGS) else []))
+        op = "true" if i == 0 else "false"
+        items.append(
+            f'<li class="ti{" open" if i == 0 else ""}"><span class="tdot" aria-hidden="true"></span><div class="tcard">'
+            f'<button class="thead" aria-expanded="{op}"><span class="d">{e(d)}</span><span class="chev" aria-hidden="true"></span>'
+            f'<h3>{e(t)}</h3><span class="o">{org}{e(o)}</span><span class="tags">{tags}</span></button>'
+            f'<div class="tbody"><div><ul class="ticks">' + "".join(f"<li>{e(x)}</li>" for x in pts) + '</ul></div></div></div></li>')
+    return '<ol class="tl" id="tl"><i class="tl-fill" aria-hidden="true"></i>' + "".join(items) + "</ol>"
+
+
+def r_experience():
+    return r_timeline() if JOBS_STYLE == "timeline" else f'<div class="jobs2">{r_jobs()}</div>'
 
 
 def r_filters():
@@ -295,7 +334,7 @@ def r_fun():
     return f'''<h3 class="funh">A few fun facts</h3>
 <div class="bento">
  <div class="fc loc"><span class="lbl">Hometown</span>
-  <div class="map done" id="map"><img src="img/map_dhaka.webp" alt="Map of Dhaka Cantonment, Dhaka-1206"><span class="mpin" aria-hidden="true"><i></i></span><span class="mlabel">Dhaka Cantonment</span>
+  <div class="map done" id="map"><img src="img/map_dhaka.webp" alt="Map of Dhaka-1206, Bangladesh"><span class="mpin" aria-hidden="true"><i></i></span><span class="mlabel">Dhaka</span>
    <span class="mlive"><i></i>Live · <b id="dhaka-time">…</b></span>
    <a class="mopen" href="https://www.google.com/maps?q=23.8223,90.4030&amp;z=14">Open map ↗</a>
    <small class="attr">Map data © Google</small></div>
@@ -331,7 +370,7 @@ def r_achievements():
         else:
             media = f'<div class="ph">{svg("paper")}</div>'
             n = ""
-        out.append(f'<article class="ac" style="--g:{G[a["g"]]}">{media}<div class="bd"><small>{e(a["m"])}</small><h3>{e(a["t"])}</h3><p>{e(a["d"])}</p>{n}</div></article>')
+        out.append(f'<article class="ac{" feat" if a.get("feat") else ""}" style="--g:{G[a["g"]]}">{media}<div class="bd"><small>{e(a["m"])}</small><h3>{e(a["t"])}</h3><p>{e(a["d"])}</p>{n}</div></article>')
     return "".join(out)
 
 
@@ -349,7 +388,7 @@ def page():
     bg3d = (SRC / "bg3d.js").read_text()
     topnav = "".join(f'<a href="#{k}">{n}</a>' for k, n in SECTIONS[1:] if k != "contact")
     menu = "".join(f'<a href="#{k}" style="--t:{TILES[k]}"><i></i>{n}</a>' for k, n in SECTIONS)
-    soc = f'<a href="{GITHUB}">GITHUB</a><a href="{LINKEDIN}">LINKEDIN</a><a href="{FACEBOOK}">FACEBOOK</a><a href="mailto:{EMAIL}">EMAIL</a>'
+    soc = f'<a href="{e(SCHOLAR)}">SCHOLAR</a><a href="{ORCID}">ORCID</a><a href="{GITHUB}">GITHUB</a><a href="{LINKEDIN}">LINKEDIN</a><a href="{FACEBOOK}">FACEBOOK</a><a href="mailto:{EMAIL}">EMAIL</a>'
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -419,12 +458,13 @@ def page():
  <div class="kick"><i></i>Research experience</div>
  <h2>Where I do the work</h2>
  <p class="sub">From refusal calibration in RAG models to Bengali clinical speech resources.</p>
- <div class="jobs2">{r_jobs()}</div>
+ {r_experience()}
 </div></section>
 
 <section class="world tint" id="publications" data-n="Publications"><div class="inner">
  <div class="kick"><i></i>Publications &amp; research projects</div>
  <h2>Papers</h2>
+ <p class="profiles"><a href="{e(SCHOLAR)}">Google Scholar <i>↗</i></a><a href="{ORCID}">ORCID · 0009-0004-1132-506X <i>↗</i></a></p>
  <div class="fil" id="fil" role="group" aria-label="Filter by research area">{r_filters()}</div>
  <div class="plist" id="track">{r_pubs()}</div>
 </div></section>
@@ -455,10 +495,12 @@ def page():
 
 <section class="world" id="contact" data-n="Contact"><div class="inner">
  <h2>Say hello.</h2>
- <p class="sub">Open to research collaborations, graduate study and research roles in NLP, LLM reliability and medical AI. Based in Dhaka Cantonment, Dhaka, Bangladesh. References available on request.</p>
+ <p class="sub">Open to research collaborations, graduate study and research roles in NLP, LLM reliability and medical AI. Based in Dhaka, Bangladesh. References available on request.</p>
  <div class="cl">
   <a href="mailto:{EMAIL}"><b>Email <i>↗</i></b><span>{EMAIL}</span></a>
   <a href="{GITHUB}"><b>GitHub <i>↗</i></b><span>github.com/MSristy</span></a>
+  <a href="{e(SCHOLAR)}"><b>Google Scholar <i>↗</i></b><span>Publications &amp; citations</span></a>
+  <a href="{ORCID}"><b>ORCID <i>↗</i></b><span>0009-0004-1132-506X</span></a>
   <a href="{LINKEDIN}"><b>LinkedIn <i>↗</i></b><span>in/mahmuda-sristy</span></a>
   <a href="{FACEBOOK}"><b>Facebook <i>↗</i></b><span>mahmudaakter.sristy</span></a>
  </div>
@@ -469,7 +511,7 @@ def page():
  <div class="fin">
   <div class="fb1"><a class="wm" href="#home">sristy</a><p>Making language models you can trust.</p><p class="mut">{e(HOME_TOWN)}</p></div>
   <div><h4>Explore</h4>{topnav}</div>
-  <div><h4>Connect</h4><a href="mailto:{EMAIL}">Email</a><a href="{GITHUB}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a><a href="{FACEBOOK}">Facebook</a></div>
+  <div><h4>Connect</h4><a href="mailto:{EMAIL}">Email</a><a href="{e(SCHOLAR)}">Google Scholar</a><a href="{ORCID}">ORCID</a><a href="{GITHUB}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a><a href="{FACEBOOK}">Facebook</a></div>
  </div>
  <div class="copy"><span>© 2026 {NAME}. All rights reserved.</span><a href="#home">Back to top ↑</a></div>
 </footer>

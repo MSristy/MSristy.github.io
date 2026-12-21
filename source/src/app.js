@@ -55,3 +55,34 @@ const links=[...document.querySelectorAll('#topnav a')];
 const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
 document.querySelectorAll('.world').forEach(w=>spy.observe(w));
 }
+{
+/* experience timeline: light up items, grow the line, open/close cards */
+const tl=document.getElementById('tl');
+if(tl){
+ const items=[...tl.querySelectorAll('.ti')],fill=tl.querySelector('.tl-fill');
+ const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('lit')}),{rootMargin:'0px 0px -25% 0px'});
+ items.forEach(it=>io.observe(it));
+ const grow=()=>{const r=tl.getBoundingClientRect();const p=Math.max(0,Math.min(r.height,innerHeight*.7-r.top));fill.style.setProperty('--p',p+'px')};
+ addEventListener('scroll',grow,{passive:true});addEventListener('resize',grow);grow();
+ items.forEach(it=>{const b=it.querySelector('.thead');b.addEventListener('click',()=>{const o=it.classList.toggle('open');b.setAttribute('aria-expanded',o);setTimeout(grow,500)})});
+}
+/* header slides away on scroll down, returns on scroll up */
+const hd=document.querySelector('header');let ly=scrollY;
+addEventListener('scroll',()=>{const y=scrollY;const menuOpen=document.body.classList.contains('open');if(!menuOpen)hd.classList.toggle('away',y>ly&&y>140);ly=y},{passive:true});
+}
+{const $=id=>document.getElementById(id),root=document.documentElement;
+if(root.classList.contains('ocean')){
+/* scroll-driven background: pale sky -> sea -> deep navy. Light mode switches text to dark-mode colours once the water gets dark. */
+const ST=[[0,[234,246,255]],[.18,[208,235,253]],[.32,[166,214,246]],[.37,[64,128,196]],[.42,[32,88,160]],[.58,[18,56,116]],[.76,[10,34,76]],[.9,[6,20,46]],[1,[3,11,26]]];
+const mix=p=>{for(let i=1;i<ST.length;i++){if(p<=ST[i][0]){const[a,ca]=ST[i-1],[b,cb]=ST[i],k=(p-a)/(b-a||1);return ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))}}return ST[ST.length-1][1]};
+const pref=()=>{try{return localStorage.getItem('ms-theme')}catch(e){return null}};
+let tk=0;
+const paint=()=>{tk=0;const h=document.documentElement.scrollHeight-innerHeight;const p=h>0?Math.min(1,Math.max(0,scrollY/h)):0;
+ let c=mix(p);const userDark=pref()==='dark';if(userDark)c=c.map(v=>Math.round(v*.38));
+ document.body.style.backgroundColor=`rgb(${c})`;
+ const lum=(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;root.classList.toggle('dark',userDark||lum<.42)};
+addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(paint)},{passive:true});addEventListener('resize',paint);
+$('mode').addEventListener('click',()=>setTimeout(paint,0));
+paint();
+}
+}
