@@ -87,7 +87,7 @@ JOBS = [
         "Approach: map primary and first-recurrence tumour genomics onto a STRING gene network for graph neural networks, then compare clinical, GNN and CT-radiomics models, with death treated as a competing risk.",
         "NLP extension: extracting recurrence episodes, treatment and follow-up dates from clinical notes, and testing whether NCBI gene descriptions improve graph features.",
         "Key focus: advancing the industrial research journey and strengthening research pitching."]),
-    ("2026", "Research Associate", "AIMScribe, HEAT Project, UIU", [
+    ("2026", "Research Associate (Internship)", "AIMScribe, HEAT Project, UIU", [
         "Worked on AIMScribe, a World Bank-funded automated medical scribing initiative led by Prof. Dr. Mohammad Nurul Huda and Prof. Dr. Khandaker Abdullah Al Mamun.",
         "Reviewed literature on AI medical scribing, clinical decision support and automated prescription generation.",
         "Designed a structured Clinical Knowledge Base (CKB) pipeline for clinical information integration and prescription support.",
